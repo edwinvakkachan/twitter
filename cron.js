@@ -31,21 +31,22 @@ if (!translated) {
   translated = tweet.text;
 }
 
-          const result = await pool.query(
-            `INSERT INTO tweets
-             (id, username, original_text, translated_text, created_at)
-             VALUES ($1, $2, $3, $4, $5)
-             ON CONFLICT (id) DO NOTHING`,
-            [
-              tweet.id,
-              user,
-              tweet.text,
-              translated,
-              new Date(tweet.created_at)
-            ]
-          );
+const result = await pool.query(
+  `INSERT INTO tweets
+   (id, username, original_text, translated_text, created_at, images)
+   VALUES ($1, $2, $3, $4, $5, $6)
+   ON CONFLICT (id) DO NOTHING`,
+  [
+    tweet.id,
+    user,
+    tweet.text,
+    translated,
+    new Date(tweet.created_at),
+    JSON.stringify(tweet.images || [])
+  ]
+);
 
-          console.log("Inserted rowCount:", result.rowCount);
+console.log("Inserted rowCount:", result.rowCount);
 
         } catch (err) {
           console.error("Insert error:", err.message);
