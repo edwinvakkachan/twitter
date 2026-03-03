@@ -14,15 +14,28 @@ export async function getTweets(username) {
 
       // Extract image URLs
       const images = [];
-      $("img").each((_, el) => {
-        let src = $(el).attr("src");
-        if (src) {
-          if (src.startsWith("/")) {
-            src = `https://nitter.net${src}`;
-          }
-          images.push(src);
-        }
-      });
+  $("img").each((_, el) => {
+  let src = $(el).attr("src");
+  if (!src) return;
+
+  if (src.startsWith("/")) {
+    src = `https://nitter.net${src}`;
+  }
+
+  // Decode %2F etc
+  const decoded = decodeURIComponent(src);
+
+  // Convert Nitter proxy → real Twitter CDN
+  if (decoded.includes("/pic/")) {
+    const finalUrl = decoded.replace(
+      "https://nitter.net/pic/",
+      "https://pbs.twimg.com/"
+    );
+    images.push(finalUrl);
+  } else {
+    images.push(decoded);
+  }
+});
 console.log("Extracted images:", images);
       return {
         id: item.guid || item.link,

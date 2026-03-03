@@ -24,10 +24,11 @@ tweets.forEach(t => {
 
   if (Array.isArray(images) && images.length > 0) {
     images.forEach(img => {
-      imagesHTML += `
-        <img src="${img}"
-             style="max-width:100%; border-radius:8px; margin-top:10px;" />
-      `;
+     imagesHTML += `
+  <div class="image-wrapper">
+    <img src="${img}" />
+  </div>
+`;
     });
   }
 
