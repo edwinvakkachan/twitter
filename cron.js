@@ -2,6 +2,7 @@ import cron from "node-cron";
 import pool from "./db/pool.js";
 import { getTweets } from "./rssService.js";
 import { translateToEnglish } from "./translateService.js";
+import { extractVideoUrl } from "./videoService.js";
 import dotenv from "dotenv";
 dotenv.config();
 
@@ -31,10 +32,18 @@ if (!translated) {
   translated = tweet.text;
 }
 
+
+let videoUrl = null;
+
+if (tweet.text.includes("Video")) {
+  videoUrl = await extractVideoUrl(tweet.link);
+}
+
+
 const result = await pool.query(
   `INSERT INTO tweets
-   (id, username, original_text, translated_text, created_at, images)
-   VALUES ($1, $2, $3, $4, $5, $6)
+(id, username, original_text, translated_text, created_at, images, video_url, link)
+VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
    ON CONFLICT (id) DO NOTHING`,
   [
     tweet.id,
@@ -42,7 +51,9 @@ const result = await pool.query(
     tweet.text,
     translated,
     new Date(tweet.created_at),
-    JSON.stringify(tweet.images || [])
+    JSON.stringify(tweet.images || []),
+    videoUrl,   // ✅ ADD THIS
+    tweet.link
   ]
 );
 
